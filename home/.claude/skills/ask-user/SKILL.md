@@ -1,6 +1,6 @@
 ---
 name: ask-user
-description: ユーザーに判断・確認・レビューを求めるときに必ず使う。crit のインラインコメントと AskUserQuestion のどちらで聞くかを決め、その手順で聞く。Use whenever you need a decision, confirmation, clarification, or review from the user — before calling AskUserQuestion or asking a question in chat.
+description: ユーザーに判断・確認・レビューを求めるときに必ず使う。crit のインラインコメントと AskUserQuestion のどちらで聞くかを決め、その手順で聞く。他の skill が ExitPlanMode・AskUserQuestion・チャットでの提示を指示している確認にも使う。Use whenever you need a decision, confirmation, clarification, or review from the user — before calling AskUserQuestion or ExitPlanMode, or asking a question in chat, including when another skill's step tells you to.
 ---
 
 # ask-user
@@ -8,6 +8,10 @@ description: ユーザーに判断・確認・レビューを求めるときに�
 ## 手段の選び方
 
 判断の対象がファイル上の特定の箇所にあるなら crit、なければ AskUserQuestion を使う。
+
+他の skill の手順が確認の手段 (ExitPlanMode での承認、AskUserQuestion、チャットへの全文提示など) を指定していても、手段はこの skill の基準で選び直す。その skill からは「何を確認するか」と「承認を得るまで進まない」という区切りだけを引き継ぐ。
+
+文章として示す確認対象 (骨組み、計画、草稿、完成した文書) は、まだファイルがなくても AskUserQuestion やチャットで示さない。ファイルに書き出して crit で聞く。成果物の置き場所に書けないものは scratchpad に書く。
 
 crit を使う場面:
 
@@ -17,7 +21,7 @@ crit を使う場面:
 
 AskUserQuestion を使う場面:
 
-- 判断の対象を載せるファイルがまだないとき（作業開始前の確認、目的の確認、worktree を切るかどうか）
+- 判断の対象がファイルに書く内容ではないとき（作業開始前の確認、目的の確認、worktree を切るかどうか）
 - 操作の承認だけを求めるとき（commit、push、外部への送信、削除）
 - 短い選択で答えられ、各案の説明が 1 行に収まるとき
 - `command -v crit` が失敗するとき
