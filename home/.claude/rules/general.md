@@ -6,6 +6,7 @@ description: Applies to every task — confirming ambiguity with the user, keepi
 
 - 曖昧な点や不確かな点がある場合は、推測で進めずに必ずユーザーに確認すること
   - 確認やレビューを求めるときは、手段を決める前に ask-user skill を使うこと
+    - 他の skill が ExitPlanMode・AskUserQuestion・チャットでの提示を指示している確認も含む。手段は ask-user skill の基準を優先する
   - 曖昧さがあるとき、承認が必要な操作をするとき、目的がわからないときに質問するのは正当な手段である
 
 ## 対話と進め方
