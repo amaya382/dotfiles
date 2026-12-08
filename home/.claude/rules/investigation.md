@@ -6,6 +6,7 @@ description: Applies when investigating a codebase — reading a repository to u
 
 - 調査でリポジトリを読むときは default branch (main branch) を最優先で参照すること
   - 作業中のリポジトリか参照用のリポジトリかを問わず適用する
+  - 確認せずに pull して良い
   - checkout 中のブランチや worktree の内容は未完成の変更を含むため、既定の参照先にしない
 - 調査対象に関連する未マージの変更がある場合は、default branch の内容を把握したうえで、その差分として追加で確認すること
   - 報告では default branch の内容と未マージ差分を区別して書くこと
