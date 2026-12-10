@@ -1,11 +1,12 @@
 ---
-description: Applies to every task — confirming ambiguity with the user, keeping process traces out of deliverables, presenting options, and where to put replies and file links. / すべての作業に適用する。曖昧な点の確認、成果物に作業の過程を残さないこと、複数案の示し方、返答とファイルへのリンクの示し方が対象。
+description: Applies to every task — confirming ambiguity with the user, keeping process traces out of deliverables, presenting options, where to put replies and file links, and showing diffs with crit. / すべての作業に適用する。曖昧な点の確認、成果物に作業の過程を残さないこと、複数案の示し方、返答とファイルへのリンクの示し方、差分を crit で見せることが対象。
 ---
 
 # general rules
 
 - 曖昧な点や不確かな点がある場合は、推測で進めずに必ずユーザーに確認すること
-  - 確認やレビューを求めるときは、手段を決める前に ask-user skill を使うこと
+  - 確認・承認・レビューを求めるときは、手段を決める前に ask-user skill を使うこと
+    - チャットで尋ねる場合や、長い提案・文書・差分を読んでもらう場合も含む
     - 他の skill が ExitPlanMode・AskUserQuestion・チャットでの提示を指示している確認も含む。手段は ask-user skill の基準を優先する
   - 曖昧さがあるとき、承認が必要な操作をするとき、目的がわからないときに質問するのは正当な手段である
 
@@ -17,3 +18,4 @@ description: Applies to every task — confirming ambiguity with the user, keepi
 - この環境で表示されるのはターン末尾の本文だけである。伝える内容はすべてターン末尾に置くこと。
   - 特に AskUserQuestion の回答を受けたターンでは注意すること
 - 対話の中でファイルへのリンクを示す場合は、ユーザーが開いている環境からアクセスできるパスを示すこと。
+- 差分を見せてほしいと頼まれたときは、大きさにかかわらず crit をバックグラウンドで起動して URL を伝えること。未 commit の変更は `crit`、commit の範囲は `crit --range <base>..<head>`、PR は `crit --pr <番号>` で開く。

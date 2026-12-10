@@ -1,23 +1,30 @@
 ---
 name: ask-user
-description: ユーザーに判断・確認・レビューを求めるときに必ず使う。crit のインラインコメントと AskUserQuestion のどちらで聞くかを決め、その手順で聞く。他の skill が ExitPlanMode・AskUserQuestion・チャットでの提示を指示している確認にも使う。Use whenever you need a decision, confirmation, clarification, or review from the user — before calling AskUserQuestion or ExitPlanMode, or asking a question in chat, including when another skill's step tells you to.
+description: ユーザーに判断・確認・承認・レビューを求めるときに必ず使う。AskUserQuestion・ExitPlanMode・チャットでの質問の前に使い、crit のインラインコメントと AskUserQuestion のどちらで聞くかを決めて、その手順で聞く。他の skill の手順が確認を指示している場合や、長い提案・文書・差分をユーザーに読んでもらう場合も含む。Use whenever you need a decision, confirmation, approval, or review from the user — before calling AskUserQuestion or ExitPlanMode or asking in chat, including when another skill's step asks for it and when you hand the user a long proposal, document, or diff to read.
 ---
 
 # ask-user
 
 ## 手段の選び方
 
-判断の対象がファイル上の特定の箇所にあるなら crit、なければ AskUserQuestion を使う。
+質問はチャットの本文に書かず、crit か AskUserQuestion のどちらかで行う。チャットで聞こうとした質問にも同じ基準を当て、次のどれかに当てはまるなら crit、当てはまらなければ AskUserQuestion を使う。
+
+- 読む量が多い：見出しが複数ある文章 (提案、計画、骨組み、草稿、完成した文書、調査や実験の報告) や、複数ファイルにまたがる差分または 20 行を超える差分を読んでもらう。
+- 返答が特定の箇所に結びつく：ユーザーが本文や差分の特定の行を指して、判断・修正指示・質問を返すと見込まれる。
+- 論点が複数ある：独立した論点が 2 つ以上あり、それぞれに答えてもらう。または選択肢が多い、各案の説明が長いなど、AskUserQuestion の選択肢に収まらない。選択肢と評価はファイルに書く。
+- 往復が続く：同じ対象を直しては見てもらうラウンドが続くと見込まれる。
+
+具体的には次の場面が当てはまる。
+
+- 計画・設計案・提案の承認
+- 文書の骨組み・草稿・完成稿の確認
+- 調査や実験の結果を報告するとき
+- PR のレビューコメントへの対応方針を相談するとき
+- 他の人に渡す文書を artifact として publish する前 (crit で合意してから publish する)
+
+対象のファイルがまだなければ書き出してから crit で示す。成果物の置き場所に書けないものは scratchpad に書く。
 
 他の skill の手順が確認の手段 (ExitPlanMode での承認、AskUserQuestion、チャットへの全文提示など) を指定していても、手段はこの skill の基準で選び直す。その skill からは「何を確認するか」と「承認を得るまで進まない」という区切りだけを引き継ぐ。
-
-文章として示す確認対象 (骨組み、計画、草稿、完成した文書) は、まだファイルがなくても AskUserQuestion やチャットで示さない。ファイルに書き出して crit で聞く。成果物の置き場所に書けないものは scratchpad に書く。
-
-crit を使う場面:
-
-- 書いたドキュメント・コード・計画の特定の箇所について判断してほしいとき。
-- 文章そのものの評価がほしいとき。
-- 選択肢が多い、各案の説明が長い、複数の論点が絡むなど、AskUserQuestion の選択肢に収まらないとき。選択肢と評価を書いたファイルを用意して crit で示す。
 
 AskUserQuestion を使う場面:
 
@@ -25,6 +32,8 @@ AskUserQuestion を使う場面:
 - 操作の承認だけを求めるとき（commit、push、外部への送信、削除）
 - 短い選択で答えられ、各案の説明が 1 行に収まるとき
 - `command -v crit` が失敗するとき
+
+commit や push の承認を AskUserQuestion で求めるときは、選択肢に「差分を crit で確認する」を入れる。選ばれたら、対象の変更差分を crit で開いてレビューを回し、終わったら改めて承認を求める。
 
 1 回の確認に両方が含まれる場合は分ける。ファイル上の論点は crit で聞き、承認は AskUserQuestion で聞く。
 
