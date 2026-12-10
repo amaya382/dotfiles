@@ -11,11 +11,12 @@ description: Write, revise, or polish technical documents. Picks the document's 
 
 ## 参照ファイル
 
-すべて `~/.claude/skills/technical-writing/references/` にある。プロジェクト側に同名の規約があればそちらを優先する。
+`~/.claude/rules/prose.md` 以外は `~/.claude/skills/technical-writing/references/` にある。プロジェクト側に同名の規約があればそちらを優先する。
 
 | ファイル | 内容 | 読む条件 |
 |---|---|---|
 | `purpose-playbooks.md` | 5つの目的型 | 常に (該当する型のみ参照) |
+| `~/.claude/rules/prose.md` | すべての文章に共通の規範 | rules として読み込み済み |
 | `prose-common.md` | 言語非依存の文章規範 | 常に |
 | `prose-ja.md` | 日本語固有の規範 | 日本語の文書 |
 | `prose-en.md` | 英語固有の規範 | 英語の文書 |
@@ -66,7 +67,7 @@ gate の問いは1つだけ: **この骨組みは、書きたいことを伝え�
 
 gate なし。承認された Frame を散文にする。
 
-構成と流れは playbook に、文章規範は `prose-common.md` と該当言語のファイルに従う。それに加えて:
+構成と流れは playbook に、文章規範は `~/.claude/rules/prose.md`・`prose-common.md`・該当言語のファイルに従う。それに加えて:
 
 ### 何を書くか
 
@@ -112,7 +113,7 @@ gate なし。承認された Frame を散文にする。
 
 ## Step 3：Guard Pass
 
-**subagent を1つ、fresh context で走らせる。** 渡すのは、書き上がった文書・承認された Frame・`prose-common.md`・該当言語の prose ファイルだけ。並列の複数 reviewer にはしない。複数の findings をマージすること自体が書き直しになる。
+**subagent を1つ、fresh context で走らせる。** 渡すのは、書き上がった文書・承認された Frame・`~/.claude/rules/prose.md`・`prose-common.md`・該当言語の prose ファイルだけ。並列の複数 reviewer にはしない。複数の findings をマージすること自体が書き直しになる。
 
 subagent に守らせる制約:
 
@@ -126,7 +127,7 @@ subagent に守らせる制約:
 1. **Slot Test (節)**：その節が伝えていて他のどの節も伝えていない内容を挙げる。挙げられないなら穴埋めである。**flag のみ**。
 2. **新事実テスト (段落)**：読者が前に持っていなかったものを導入していない段落を削除する。Frame の内容を伝えているなら flag にとどめる。
 3. **カットテスト (文)**：範囲を削除して段落を読み直す。短くなっただけなら削除を採用し、事実・条件・書き手の立場の変化を失うなら戻す。対象は、予告の空文・言い直し・根拠のない緩和・新事実のない敷衍・重要性の宣言。
-4. **禁止語彙**：prose ファイルの表に従って削除または置換する。置換を認めるのは、置き換え先を生成せず表から引くからである。
+4. **禁止語彙**：`~/.claude/rules/prose.md` と prose ファイルの一覧に従って削除または置換する。置換を認めるのは、置き換え先を生成せず表から引くからである。
 
 **行わないもの**：persona reader review、structural review。
 
