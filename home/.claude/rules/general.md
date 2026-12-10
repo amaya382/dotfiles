@@ -20,4 +20,6 @@ description: Applies to every task — confirming ambiguity with the user, keepi
 - 対話の中でファイルへのリンクを示す場合は、ユーザーが開いている環境からアクセスできるパスを示すこと。
   - IDE 拡張は相対パスをセッション開始時の作業ディレクトリと IDE の workspace folder だけを起点に解決し、Bash の現在のディレクトリや追加の作業ディレクトリは考慮しない
   - そのため相対パスを使うのは、リンク先が primary working directory の配下にあるときに限り、その root からの相対パスで書く
-  - 追加の作業ディレクトリ、別のリポジトリや worktree、scratchpad、ホームディレクトリ配下の設定ファイルなど、primary working directory の外にあるファイルは絶対パスで書く- 差分を見せてほしいと頼まれたときは、大きさにかかわらず crit をバックグラウンドで起動して URL を伝えること。未 commit の変更は `crit`、commit の範囲は `crit --range <base>..<head>`、PR は `crit --pr <番号>` で開く。
+  - 追加の作業ディレクトリ、別のリポジトリや worktree、scratchpad、ホームディレクトリ配下の設定ファイルなど、primary working directory の外にあるファイルは絶対パスで書く
+  - URL は Markdown のリンク記法 `[表示名](URL)` で書き、URL の直後に括弧・句読点・文字を続けない
+- 差分を見せてほしいと頼まれたときは、大きさにかかわらず crit をバックグラウンドで起動して URL を伝えること。未 commit の変更は `crit`、commit の範囲は `crit --range <base>..<head>`、PR は `crit --pr <番号>` で開く。
