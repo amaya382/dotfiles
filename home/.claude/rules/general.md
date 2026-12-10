@@ -18,4 +18,6 @@ description: Applies to every task — confirming ambiguity with the user, keepi
 - この環境で表示されるのはターン末尾の本文だけである。伝える内容はすべてターン末尾に置くこと。
   - 特に AskUserQuestion の回答を受けたターンでは注意すること
 - 対話の中でファイルへのリンクを示す場合は、ユーザーが開いている環境からアクセスできるパスを示すこと。
-- 差分を見せてほしいと頼まれたときは、大きさにかかわらず crit をバックグラウンドで起動して URL を伝えること。未 commit の変更は `crit`、commit の範囲は `crit --range <base>..<head>`、PR は `crit --pr <番号>` で開く。
+  - IDE 拡張は相対パスをセッション開始時の作業ディレクトリと IDE の workspace folder だけを起点に解決し、Bash の現在のディレクトリや追加の作業ディレクトリは考慮しない
+  - そのため相対パスを使うのは、リンク先が primary working directory の配下にあるときに限り、その root からの相対パスで書く
+  - 追加の作業ディレクトリ、別のリポジトリや worktree、scratchpad、ホームディレクトリ配下の設定ファイルなど、primary working directory の外にあるファイルは絶対パスで書く- 差分を見せてほしいと頼まれたときは、大きさにかかわらず crit をバックグラウンドで起動して URL を伝えること。未 commit の変更は `crit`、commit の範囲は `crit --range <base>..<head>`、PR は `crit --pr <番号>` で開く。
