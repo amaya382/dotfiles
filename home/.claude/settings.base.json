@@ -80,10 +80,8 @@
       "Bash(tree *)",
       "Bash(uniq *)",
       "Bash(uv lock *)",
-      "Bash(uv run *)",
       "Bash(uv sync *)",
       "Bash(yarn *)",
-      "Read(//tmp/**)",
       "WebFetch",
       "WebSearch"
     ],
@@ -97,7 +95,8 @@
       "Bash(gh release delete *)",
       "Bash(gh release edit *)",
       "Bash(gh release upload *)",
-      "Bash(gh repo delete *)"
+      "Bash(gh repo delete *)",
+      "Bash(uv run *)"
     ],
     "deny": [
       "Bash(crit push *)",
