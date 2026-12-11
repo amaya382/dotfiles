@@ -129,7 +129,7 @@
   },
   "language": "japanese",
   "model": "opus",
-  "effortLevel": "high",
+  "effortLevel": "medium",
   "showClearContextOnPlanAccept": true,
   "tui": "fullscreen",
   "remoteControlAtStartup": true,
