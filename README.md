@@ -20,6 +20,7 @@ dotfiles/
 │   ├── Brewfile         # macOS-only Homebrew casks (linked to ~/Brewfile on macOS)
 │   ├── .claude/         # Claude Code config and shared instruction/skill sources
 │   │   ├── CLAUDE.md
+│   │   ├── keybindings.json   # Claude Code keybindings (CLI and VS Code chat input)
 │   │   ├── rules/
 │   │   ├── skills/             # automatically discovered for Codex
 │   │   ├── settings.base.json  # shared Claude settings

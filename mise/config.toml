@@ -121,6 +121,7 @@ login_shell = "/usr/bin/zsh"
 # Apply this entry from a plain terminal; Claude Code blocks writes to its own
 # settings files from processes it spawns.
 "~/.claude/CLAUDE.md"     = "~/.config/mise/../home/.claude/CLAUDE.md"
+"~/.claude/keybindings.json" = "~/.config/mise/../home/.claude/keybindings.json"
 "~/.claude/settings.json" = { source = "~/.config/mise/../home/.claude/settings.json.tera", mode = "template" }
 "~/.claude/rules"         = { source = "~/.config/mise/../home/.claude/rules",      mode = "symlink-each" }
 "~/.claude/skills"        = { source = "~/.config/mise/../home/.claude/skills",     mode = "symlink-each" }
