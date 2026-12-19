@@ -108,9 +108,9 @@ login_shell = "/usr/bin/zsh"
 "~/.anyrc.d/.gitignore_global" = "~/.config/mise/../home/.gitignore_global"
 
 # Claude Code config.
-# rules / skills / hooks use symlink-each: mise walks the source tree, recreates
+# rules / skills use symlink-each: mise walks the source tree, recreates
 # each directory as a real dir, and symlinks only the leaf files. Machine-local
-# skills / rules / hooks dropped into ~/.claude/*/ therefore stay outside mise's
+# skills / rules dropped into ~/.claude/*/ therefore stay outside mise's
 # management, and nested dirs such as skills/<name>/references/ deploy without
 # any extra entry.
 #
@@ -125,7 +125,6 @@ login_shell = "/usr/bin/zsh"
 "~/.claude/settings.json" = { source = "~/.config/mise/../home/.claude/settings.json.tera", mode = "template" }
 "~/.claude/rules"         = { source = "~/.config/mise/../home/.claude/rules",      mode = "symlink-each" }
 "~/.claude/skills"        = { source = "~/.config/mise/../home/.claude/skills",     mode = "symlink-each" }
-"~/.claude/hooks"         = { source = "~/.config/mise/../home/.claude/hooks",      mode = "symlink-each" }
 
 # Codex instructions are rendered only from repository-managed Claude rules.
 # Machine-local ~/.claude/rules and merged settings are never imported.
