@@ -32,6 +32,7 @@ dotfiles/
 │       ├── voice-instructions.md  # included in generated AGENTS.md
 │       ├── config.base.toml       # shared Codex settings
 │       └── config.toml.tera
+├── setup.sh             # one-shot setup for a new machine (see Setup)
 └── bootstrap/           # scripts invoked from bootstrap.hooks, templates and tasks
     ├── install-3rdparty.sh
     ├── link-shared-skills.py
@@ -42,7 +43,17 @@ dotfiles/
 
 ## Setup
 
-On a new machine:
+On a new machine, `setup.sh` runs the steps below in one go:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/amaya382/dotfiles/master/setup.sh | bash
+# or, with a clone path other than ~/.dotfiles:
+curl -fsSL https://raw.githubusercontent.com/amaya382/dotfiles/master/setup.sh | bash -s -- <clone-path>
+```
+
+Run from an existing clone (`<clone-path>/setup.sh`), it uses that clone. `DOTFILES_REPO` overrides the clone URL, e.g. with an HTTPS URL on a machine without a GitHub SSH key yet. It stops without changing anything when `~/.config/mise` already points elsewhere.
+
+The equivalent manual steps:
 
 ```bash
 # 1. Install mise itself (needed to drive bootstrap).
