@@ -1,4 +1,5 @@
 ---
+trigger: always_on
 description: Applies when choosing a system design or architecture, before writing the implementation. / システム設計・アーキテクチャを選ぶときに、実装を書く前に適用する。
 ---
 

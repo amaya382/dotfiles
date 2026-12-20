@@ -1,7 +1,7 @@
 # Prose rules: English
 
 English-specific rules for technical prose.
-Rules for all prose live in `~/.claude/rules/prose.md`, and language-independent rules (authorial stance, paragraphs, rigor, hierarchy, figures, examples, honesty) live in `prose-common.md`; neither is repeated here.
+Rules for all prose live in the prose rule (`prose.md`), and language-independent rules (authorial stance, paragraphs, rigor, hierarchy, figures, examples, honesty) live in `prose-common.md`; neither is repeated here.
 
 ## 1. Voice and Stance
 

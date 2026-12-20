@@ -1,4 +1,5 @@
 ---
+trigger: always_on
 description: Applies when writing or editing comments in source code — decides whether a comment earns its place and what it should say. / ソースコードにコメントを書く・編集するときに適用する。コメントを残すべきかの判断と、書く場合の内容が対象。
 ---
 

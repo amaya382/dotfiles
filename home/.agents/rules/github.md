@@ -1,4 +1,5 @@
 ---
+trigger: always_on
 description: Applies when creating, updating, or stacking a GitHub pull request. / GitHub の Pull Request を作成・更新・stack するときに適用する。
 ---
 

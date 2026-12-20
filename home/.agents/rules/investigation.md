@@ -1,4 +1,5 @@
 ---
+trigger: always_on
 description: Applies when investigating a codebase — reading a repository to understand its spec or implementation, before making a change. / コードベースを調査するときに適用する。変更を加える前に、仕様や実装を理解するためにリポジトリを読む作業が対象。
 ---
 

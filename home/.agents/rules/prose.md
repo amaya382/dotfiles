@@ -1,3 +1,8 @@
+---
+trigger: always_on
+description: Applies to all prose written in Japanese or English — replies, code comments, commit messages, PR descriptions, review replies, and documents. / 日本語・英語で書くすべての文章 (チャットの返答、コードコメント、commit message、PR description、レビューへの返信、文書) に適用する。
+---
+
 # rules for prose
 
 日本語・英語で書くすべての文章 (チャットの返答、コードコメント、commit message、PR description、レビューへの返信、文書) に適用する。キャラクターとしての口調や感嘆詞は対象外とし、説明や主張の中身に適用する。技術文書を書くときは technical-writing skill を使い、その規範もあわせて守る。

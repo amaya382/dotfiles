@@ -18,26 +18,26 @@ dotfiles/
 │   ├── .gitconfig
 │   ├── .gitignore_global
 │   ├── Brewfile         # macOS-only Homebrew casks (linked to ~/Brewfile on macOS)
-│   ├── .claude/         # Claude Code config and shared instruction/skill sources
-│   │   ├── CLAUDE.md
-│   │   ├── keybindings.json   # Claude Code keybindings (CLI and VS Code chat input)
+│   ├── .agents/         # instructions, rules and skills shared by Claude Code, Codex and Antigravity
+│   │   ├── AGENTS.md
 │   │   ├── rules/
-│   │   ├── skills/             # automatically discovered for Codex
+│   │   └── skills/
+│   ├── .claude/         # Claude Code-only config
+│   │   ├── keybindings.json   # Claude Code keybindings (CLI and VS Code chat input)
+│   │   ├── skills/             # Claude Code-only skills
 │   │   ├── settings.base.json  # shared Claude settings
 │   │   └── settings.json.tera
 │   └── .codex/
 │       ├── AGENTS.md.tera
 │       ├── voice-instructions.md  # included in generated AGENTS.md
 │       ├── config.base.toml       # shared Codex settings
-│       ├── config.toml.tera
-│       └── skills.exclude         # Claude-only skill directory names
+│       └── config.toml.tera
 └── bootstrap/           # scripts invoked from bootstrap.hooks, templates and tasks
     ├── install-3rdparty.sh
+    ├── link-shared-skills.py
     ├── render-claude-settings.sh
     ├── render-codex-agents.py
-    ├── render-codex-config.py
-    ├── render-codex-skill.py
-    └── sync-codex-skills.py
+    └── render-codex-config.py
 ```
 
 ## Setup
@@ -73,7 +73,7 @@ mise bootstrap --yes
 1. **`bootstrap.packages`** — reconciles apt (build-essential, ...) and brew (tmux, vim, gh, uv, custom taps, ...). Brew formulae are installed by mise's built-in bottle installer, so Homebrew itself is not required. On macOS, `config.macos.toml` adds the GNU coreutils variants (`gawk` / `grep` / `gnu-sed`).
 2. **`post-packages` hook** — runs `bootstrap/install-3rdparty.sh` to install anyrc and dein.vim. On macOS it also runs `brew bundle` against `~/Brewfile` (symlinked from `home/Brewfile`) to install GUI casks such as Docker Desktop, DBeaver, and AltTab. Installing and upgrading are separated: `brew bundle --no-upgrade` only adds what is missing, and each already-installed cask that is outdated is offered one at a time as `upgrade <cask>? [y/N]` (default: skip). Without a controlling terminal — `mise bootstrap` from a script or CI — there is nobody to ask, so every outdated cask is upgraded as before. Requires Homebrew; missing brew emits a warning and skips. zplug is installed as a Homebrew formula in the previous phase.
 3. **`pre-dotfiles` hook** — creates parent directories and captures changes to the live Codex config into its local overlay.
-4. **`dotfiles`** — applies `[dotfiles]` entries, symlinking or templating from `home/` into `~/`. `.claude/{rules,skills}` use `symlink-each`, so machine-local files dropped into those dirs stay outside mise's management. `~/.claude/settings.json`, `~/.codex/config.toml` and `~/.codex/AGENTS.md` are rendered. The `post-dotfiles` hook records the applied Codex config and synchronizes shared skills.
+4. **`dotfiles`** — applies `[dotfiles]` entries, symlinking or templating from `home/` into `~/`. Rule and skill directories use `symlink-each`, so machine-local files dropped into those dirs stay outside mise's management. `~/.claude/settings.json`, `~/.codex/config.toml` and `~/.codex/AGENTS.md` are rendered. The `post-dotfiles` hook records the applied Codex config and links shared skills into `~/.claude/skills`.
 5. **`bootstrap.user`** — sets `login_shell` (`/usr/bin/zsh` on Linux, `/bin/zsh` on macOS via `config.macos.toml`).
 6. **`tools`** — installs the node / python / go / java versions declared in `[tools]`, plus `github:` releases (`baretree`, `ftgrep`) fetched via ubi since those personal taps have no Homebrew API metadata.
 
@@ -98,13 +98,21 @@ Two constraints come with this:
 - **Apply from a plain terminal.** Claude Code sandboxes its own settings files against writes from processes it spawns, so `mise dotfiles apply` fails on this entry when run from inside a session. The render aborts before touching the snapshot, so nothing is lost — just re-run it outside.
 - **Do not start Claude Code from `$HOME`.** `$HOME` is not a git repository, so a session started there treats its working directory as the project root and claims `~/.claude/settings.local.json` as its repository-local settings — reading the overlay a second time at higher precedence, and writing to it whenever a permission is granted at local scope. Such a grant would then be absorbed into the overlay and merged into the global settings for good.
 
-## Codex instructions and skills
+## Shared agent instructions, rules and skills
 
-`bootstrap/render-codex-agents.py` combines `home/.claude/CLAUDE.md`, `home/.claude/rules/*.md` and `home/.codex/voice-instructions.md` into `~/.codex/AGENTS.md`. It preserves rule applicability metadata.
+`home/.agents/` holds the sources shared by Claude Code, Codex and Antigravity. Write them as actions any agent can carry out, without naming one tool's features.
 
-`bootstrap/sync-codex-skills.py` discovers every `home/.claude/skills/<name>/SKILL.md`, generates its Codex manifest in `~/.agents/skills/<name>/SKILL.md`, and links supporting files from the repository. Skill-specific templates and mise entries are unnecessary. `home/.codex/skills.exclude` lists excluded directory names, one per line; it currently excludes the Claude-only `session-status` skill.
+| Source | Claude Code | Codex | Antigravity |
+|---|---|---|---|
+| `AGENTS.md` | `~/.claude/CLAUDE.md` (symlink) | `~/.codex/AGENTS.md` (rendered) | `~/.gemini/AGENTS.md` (symlink) |
+| `rules/*.md` | `~/.claude/rules/` | appended to `~/.codex/AGENTS.md` | `~/.gemini/config/rules/` |
+| `skills/<name>/` | `~/.claude/skills/<name>` → `~/.agents/skills/<name>` | `~/.agents/skills/<name>` (directory symlink) | `~/.agents/skills/<name>` |
 
-The converter removes Claude's `model` field, rewrites skill reference paths and known question/approval tool names, and rejects unsupported frontmatter fields. A skill that depends on other Claude-specific behavior still needs adaptation or exclusion. Synchronization stops on conflicting local files or locally modified outputs. It removes obsolete outputs only when they still match the recorded generated version, preserving unrelated local files.
+Codex has no rule loader, so `bootstrap/render-codex-agents.py` appends every rule, with its `description` as the applicability condition, and `home/.codex/voice-instructions.md` to `AGENTS.md`.
+
+Each rule carries frontmatter for both loaders. Claude Code reads only `paths`; Antigravity silently drops a rule without a valid `trigger`. A rule without `paths` uses `trigger: always_on`. A rule with `paths` uses `trigger: glob` and a `globs` value listing the same patterns, comma-separated. Keep rules at the top level of `rules/`, since Antigravity does not scan subdirectories. `tests/test-rules-frontmatter.py` checks these constraints.
+
+`bootstrap/link-shared-skills.py` links each `home/.agents/skills/<name>` into `~/.agents/skills` as a directory symlink, since Codex skips a `SKILL.md` that is itself a symlink. It then links each `~/.agents/skills/<name>` into `~/.claude/skills`, next to the Claude-only skills deployed from `home/.claude/skills`. It stops without changing anything when a skill of the same name already exists there, and removes links whose shared skill is gone.
 
 ## Per-machine Codex settings
 
@@ -112,20 +120,17 @@ The converter removes Claude's `model` field, rewrites skill reference paths and
 
 The pre-dotfiles hook captures later live edits relative to `~/.codex/.config.rendered.toml`. The post-dotfiles hook records the result after applying it. Template rendering is read-only, so previews do not update the overlay or snapshot. Project trust settings, device-specific state and other machine-only values stay outside the repository, alongside the generated `~/.codex/config.toml`. Removing a local-only key from the live config removes its override on apply; removing a shared key restores its default. Edit the base to remove a shared default.
 
-Skill ownership is recorded locally in `~/.codex/.skills-sync.json`. The synchronizer reads repository sources rather than `~/.claude/skills`, so machine-local Claude skills are not exported.
+## Updating shared config
 
-## Updating Codex
-
-Edit the shared sources in this repository, then apply the relevant change:
+Edit the sources in this repository, then apply the relevant change:
 
 | Change | Source | Command |
 |---|---|---|
-| Instructions or voice preferences | `home/.claude/CLAUDE.md`, `home/.claude/rules/`, `home/.codex/voice-instructions.md` | `mise dotfiles apply ~/.codex/AGENTS.md` |
+| Instructions or rules | `home/.agents/AGENTS.md`, `home/.agents/rules/` | `mise dotfiles apply` (Claude Code and Antigravity follow the symlinks; Codex needs the render) |
+| Codex voice preferences | `home/.codex/voice-instructions.md` | `mise dotfiles apply ~/.codex/AGENTS.md` |
 | Shared Codex settings | `home/.codex/config.base.toml` | `mise dotfiles apply ~/.codex/config.toml` |
-| Add or update a shared skill | `home/.claude/skills/<name>/SKILL.md` and supporting files | `mise run codex:sync-skills` |
-| Exclude a Claude-only skill | Add its directory name to `home/.codex/skills.exclude` | `mise run codex:sync-skills` |
-
-`mise dotfiles apply` and `mise bootstrap` also synchronize skills through the post-dotfiles hook, including when apply is restricted to another target. The dedicated task updates skills without applying other dotfiles. Check the reported skill count and generated manifests under `~/.agents/skills/`. If synchronization reports a local conflict, move the conflicting file aside or add the source skill to the exclusion list before retrying.
+| Add a shared skill | `home/.agents/skills/<name>/` | `mise dotfiles apply` |
+| Add a Claude Code-only skill | `home/.claude/skills/<name>/` | `mise dotfiles apply ~/.claude/skills` |
 
 ## Day-to-day commands
 

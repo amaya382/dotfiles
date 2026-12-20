@@ -107,12 +107,18 @@ login_shell = "/usr/bin/zsh"
 "~/.anyrc.d/.gitconfig"        = "~/.config/mise/../home/.gitconfig"
 "~/.anyrc.d/.gitignore_global" = "~/.config/mise/../home/.gitignore_global"
 
-# Claude Code config.
+# Agent instructions, rules and skills shared by Claude Code, Codex and Antigravity
+# live in home/.agents/. Claude Code and Antigravity read AGENTS.md and the rules
+# as is. Codex has no rule loader, so ~/.codex/AGENTS.md is rendered from
+# AGENTS.md, every rule and the Codex-only voice instructions.
+#
 # rules / skills use symlink-each: mise walks the source tree, recreates
 # each directory as a real dir, and symlinks only the leaf files. Machine-local
-# skills / rules dropped into ~/.claude/*/ therefore stay outside mise's
-# management, and nested dirs such as skills/<name>/references/ deploy without
-# any extra entry.
+# skills / rules dropped into those dirs therefore stay outside mise's
+# management. Shared skills are linked by the post-dotfiles hook instead, one
+# directory symlink per skill: Codex skips a SKILL.md that is itself a symlink.
+# Codex and Antigravity read ~/.agents/skills natively; ~/.claude/skills gets the
+# same skills next to the Claude-only ones deployed from home/.claude/skills.
 #
 # settings.json has no such per-file escape hatch — Claude Code reads exactly
 # one user-scope settings file — so it is rendered instead: the template runs
@@ -120,15 +126,14 @@ login_shell = "/usr/bin/zsh"
 # settings.base.json with the untracked ~/.claude/settings.local.json.
 # Apply this entry from a plain terminal; Claude Code blocks writes to its own
 # settings files from processes it spawns.
-"~/.claude/CLAUDE.md"     = "~/.config/mise/../home/.claude/CLAUDE.md"
+"~/.claude/CLAUDE.md"        = "~/.config/mise/../home/.agents/AGENTS.md"
+"~/.gemini/AGENTS.md"        = "~/.config/mise/../home/.agents/AGENTS.md"
+"~/.codex/AGENTS.md"         = { source = "~/.config/mise/../home/.codex/AGENTS.md.tera", mode = "template" }
+"~/.claude/rules"            = { source = "~/.config/mise/../home/.agents/rules",  mode = "symlink-each" }
+"~/.gemini/config/rules"     = { source = "~/.config/mise/../home/.agents/rules",  mode = "symlink-each" }
+"~/.claude/skills"           = { source = "~/.config/mise/../home/.claude/skills", mode = "symlink-each" }
 "~/.claude/keybindings.json" = "~/.config/mise/../home/.claude/keybindings.json"
-"~/.claude/settings.json" = { source = "~/.config/mise/../home/.claude/settings.json.tera", mode = "template" }
-"~/.claude/rules"         = { source = "~/.config/mise/../home/.claude/rules",      mode = "symlink-each" }
-"~/.claude/skills"        = { source = "~/.config/mise/../home/.claude/skills",     mode = "symlink-each" }
-
-# Codex instructions are rendered only from repository-managed Claude rules.
-# Machine-local ~/.claude/rules and merged settings are never imported.
-"~/.codex/AGENTS.md" = { source = "~/.config/mise/../home/.codex/AGENTS.md.tera", mode = "template" }
+"~/.claude/settings.json"    = { source = "~/.config/mise/../home/.claude/settings.json.tera", mode = "template" }
 
 # Shared defaults merge with local overrides; capture and record only on apply.
 "~/.codex/config.toml" = { source = "~/.config/mise/../home/.codex/config.toml.tera", mode = "template", permissions = "600" }
@@ -154,19 +159,15 @@ run = 'bash "$(readlink -f ~/.config/mise/..)/bootstrap/install-3rdparty.sh"'
 # mise's dotfiles apply doesn't auto-create parent directories for plain
 # symlink entries, so seed any nested target dirs first.
 run = [
-  'mkdir -p ~/.anyrc.d ~/.codex',
+  'mkdir -p ~/.anyrc.d ~/.codex ~/.gemini/config',
   'python3 "$(readlink -f ~/.config/mise/..)/bootstrap/render-codex-config.py" --capture',
 ]
 
 [bootstrap.hooks.post-dotfiles]
 run = [
   'python3 "$(readlink -f ~/.config/mise/..)/bootstrap/render-codex-config.py" --record',
-  'python3 "$(readlink -f ~/.config/mise/..)/bootstrap/sync-codex-skills.py"',
+  'python3 "$(readlink -f ~/.config/mise/..)/bootstrap/link-shared-skills.py"',
 ]
-
-[tasks."codex:sync-skills"]
-description = "Sync repository-managed Claude skills to Codex"
-run = 'python3 "$(readlink -f ~/.config/mise/..)/bootstrap/sync-codex-skills.py"'
 
 # ---------------------------------------------------------------------------
 # mise-managed tools (language runtimes + CLI binaries from GitHub Releases)
