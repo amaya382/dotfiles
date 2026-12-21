@@ -27,9 +27,14 @@ with tempfile.TemporaryDirectory() as temporary:
     assert not (target / 'no-manifest').exists()
     assert not (target / '.hidden').exists()
 
+    skill(source, 'relative')
+    (target / 'relative').symlink_to(Path('../../agents/skills/relative'), target_is_directory=True)
+    assert link(source, target) == 3
+    assert os.readlink(target / 'relative') == '../../agents/skills/relative'
+
     local = target / 'local-only'
     local.mkdir()
-    assert link(source, target) == 2
+    assert link(source, target) == 3
     assert local.is_dir()
 
     shutil.rmtree(source / 'second')

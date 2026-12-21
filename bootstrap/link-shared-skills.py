@@ -10,7 +10,7 @@ def link(source: Path, target: Path) -> int:
     skills = sorted(path for path in source.iterdir()
                     if not path.name.startswith(".") and (path / "SKILL.md").is_file())
     def linked(path: Path, skill: Path) -> bool:
-        return path.is_symlink() and os.readlink(path) == str(skill)
+        return path.is_symlink() and path.resolve() == skill.resolve()
 
     conflicts = [target / skill.name for skill in skills
                  if (target / skill.name).exists() or (target / skill.name).is_symlink()
