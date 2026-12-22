@@ -86,6 +86,11 @@ def atomic_write(path, text):
 
 def plan(base_path, config_dir):
     base = load(base_path)
+    for marketplace in base.get("marketplaces", {}).values():
+        if marketplace.get("source_type") == "local":
+            source = Path(marketplace["source"])
+            marketplace["source"] = str((base_path.parent / source).resolve())
+
     for name in ("config.toml", "config.local.toml", ".config.rendered.toml"):
         if (config_dir / name).is_symlink():
             raise ValueError(f"Refusing symlinked Codex runtime file: {name}")

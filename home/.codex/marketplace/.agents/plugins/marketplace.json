@@ -1,0 +1,22 @@
+{
+  "name": "dotfiles",
+  "interface": {
+    "displayName": "Dotfiles"
+  },
+  "plugins": [
+    {
+      "name": "crit",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/tomasz-tomczyk/crit.git",
+        "ref": "v0.24.0",
+        "path": "./integrations/codex/plugin/crit"
+      },
+      "policy": {
+        "installation": "INSTALLED_BY_DEFAULT",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

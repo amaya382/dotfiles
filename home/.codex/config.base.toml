@@ -10,3 +10,10 @@ voice = "maple"
 [tui]
 alternate_screen = "always"
 notifications = true
+
+[marketplaces.dotfiles]
+source_type = "local"
+source = "./marketplace"
+
+[plugins."crit@dotfiles"]
+enabled = true
