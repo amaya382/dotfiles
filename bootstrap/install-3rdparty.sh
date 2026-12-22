@@ -30,6 +30,11 @@ if [ ! -d ~/.cache/dein/repos/github.com/Shougo/dein.vim ]; then
     ~/.cache/dein/repos/github.com/Shougo/dein.vim
 fi
 
+# crit plugin for Antigravity
+if command -v agy >/dev/null 2>&1 && [ ! -d ~/.gemini/config/plugins/crit ]; then
+  agy plugin install https://github.com/tomasz-tomczyk/crit/tree/main/integrations/claude-code
+fi
+
 # Homebrew casks (macOS). `brew bundle` reads ~/Brewfile, which is symlinked
 # from home/Brewfile via the [dotfiles] entry in mise/config.macos.toml.
 # No --cleanup: mise's brew: backend installs formulae into the same prefix

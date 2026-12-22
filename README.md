@@ -27,16 +27,21 @@ dotfiles/
 │   │   ├── skills/             # Claude Code-only skills
 │   │   ├── settings.base.json  # shared Claude settings
 │   │   └── settings.json.tera
-│   └── .codex/
-│       ├── AGENTS.md.tera
-│       ├── voice-instructions.md  # included in generated AGENTS.md
-│       ├── config.base.toml       # shared Codex settings
-│       └── config.toml.tera
+│   ├── .codex/
+│   │   ├── AGENTS.md.tera
+│   │   ├── voice-instructions.md  # included in generated AGENTS.md
+│   │   ├── config.base.toml       # shared Codex settings
+│   │   └── config.toml.tera
+│   └── .gemini/
+│       └── antigravity-cli/
+│           ├── settings.base.json # shared Antigravity CLI settings
+│           └── settings.json.tera
 ├── setup.sh             # one-shot setup for a new machine (see Setup)
 └── bootstrap/           # scripts invoked from bootstrap.hooks, templates and tasks
     ├── install-3rdparty.sh
     ├── link-shared-skills.py
     ├── render-claude-settings.sh
+    ├── render-json-settings.sh
     ├── render-codex-agents.py
     └── render-codex-config.py
 ```
@@ -84,25 +89,29 @@ mise bootstrap --yes
 1. **`bootstrap.packages`** — reconciles apt (build-essential, ...) and brew (tmux, vim, gh, uv, custom taps, ...). Brew formulae are installed by mise's built-in bottle installer, so Homebrew itself is not required. On macOS, `config.macos.toml` adds the GNU coreutils variants (`gawk` / `grep` / `gnu-sed`).
 2. **`post-packages` hook** — runs `bootstrap/install-3rdparty.sh` to install anyrc and dein.vim. On macOS it also runs `brew bundle` against `~/Brewfile` (symlinked from `home/Brewfile`) to install GUI casks such as Docker Desktop, DBeaver, and AltTab. Installing and upgrading are separated: `brew bundle --no-upgrade` only adds what is missing, and each already-installed cask that is outdated is offered one at a time as `upgrade <cask>? [y/N]` (default: skip). Without a controlling terminal — `mise bootstrap` from a script or CI — there is nobody to ask, so every outdated cask is upgraded as before. Requires Homebrew; missing brew emits a warning and skips. zplug is installed as a Homebrew formula in the previous phase.
 3. **`pre-dotfiles` hook** — creates parent directories and captures changes to the live Codex config into its local overlay.
-4. **`dotfiles`** — applies `[dotfiles]` entries, symlinking or templating from `home/` into `~/`. Rule and skill directories use `symlink-each`, so machine-local files dropped into those dirs stay outside mise's management. `~/.claude/settings.json`, `~/.codex/config.toml` and `~/.codex/AGENTS.md` are rendered. The `post-dotfiles` hook records the applied Codex config and links shared skills into `~/.claude/skills`.
+4. **`dotfiles`** — applies `[dotfiles]` entries, symlinking or templating from `home/` into `~/`. Rule and skill directories use `symlink-each`, so machine-local files dropped into those dirs stay outside mise's management. `~/.claude/settings.json`, `~/.gemini/antigravity-cli/settings.json`, `~/.codex/config.toml` and `~/.codex/AGENTS.md` are rendered. The `post-dotfiles` hook records the applied Codex config and links shared skills into `~/.claude/skills`.
 5. **`bootstrap.user`** — sets `login_shell` (`/usr/bin/zsh` on Linux, `/bin/zsh` on macOS via `config.macos.toml`).
 6. **`tools`** — installs the node / python / go / java versions declared in `[tools]`, plus `github:` releases (`baretree`, `ftgrep`) fetched via ubi since those personal taps have no Homebrew API metadata.
 
 Individual phases can be targeted with `mise bootstrap --skip <phase>` or `--only <phase>`.
 
-## Per-machine Claude Code settings
+## Per-machine Claude Code and Antigravity CLI settings
 
-Claude Code reads exactly one user-scope settings file, and its `settings.local.json` layer belongs to a repository root rather than to `~`. Machine-specific values therefore cannot live in a second file that Claude Code would pick up on its own. `~/.claude/settings.json` is rendered instead of symlinked:
+Claude Code and Antigravity CLI (`agy`) each read one user-scope settings file, so machine-specific values live in an untracked local overlay and are merged on render via `bootstrap/render-json-settings.sh`:
 
 ```
-home/.claude/settings.base.json  (tracked)  ─┐
-                                             ├─→  ~/.claude/settings.json  (rendered)
-~/.claude/settings.local.json    (untracked) ┘
+home/.claude/settings.base.json                 (tracked)   ─┐
+                                                              ├─→  ~/.claude/settings.json  (rendered)
+~/.claude/settings.local.json                   (untracked) ┘
+
+home/.gemini/antigravity-cli/settings.base.json (tracked)   ─┐
+                                                              ├─→  ~/.gemini/antigravity-cli/settings.json  (rendered)
+~/.gemini/antigravity-cli/settings.local.json   (untracked) ┘
 ```
 
-`bootstrap/render-claude-settings.sh` performs the merge; objects merge recursively and arrays merge as an order-preserving union, with the overlay winning on scalars. Put anything machine-specific — a different Vertex project, a sandbox path that only exists on this box — into `~/.claude/settings.local.json`.
+`bootstrap/render-json-settings.sh` performs the merge (`bootstrap/render-claude-settings.sh` delegates to it); objects merge recursively and arrays merge as an order-preserving union, with the overlay winning on scalars. Put anything machine-specific — a different Vertex project, sandbox settings, or a path that only exists on this box — into the corresponding `settings.local.json`.
 
-Claude Code also writes to the rendered file on its own (`/permissions` at user scope, `/plugin` enable). Each render diffs the live file against the previous render, recorded in `~/.claude/.settings.rendered.json`, and folds whatever changed into the overlay. Those writes survive the next apply and stay out of git, while edits to the base still reach every machine. The overlay cannot express a deletion, though: to drop a setting, edit the base or the overlay itself.
+Both tools also write to their rendered settings file on their own (`/permissions`, `/config`, `/plugin`). Each render diffs the live file against the previous render, recorded in `.settings.rendered.json` next to the live file, and folds whatever changed into the overlay. Those writes survive the next apply and stay out of git, while edits to the base still reach every machine. The overlay cannot express a deletion, though: to drop a setting, edit the base or the overlay itself.
 
 Two constraints come with this:
 
@@ -139,6 +148,8 @@ Edit the sources in this repository, then apply the relevant change:
 |---|---|---|
 | Instructions or rules | `home/.agents/AGENTS.md`, `home/.agents/rules/` | `mise dotfiles apply` (Claude Code and Antigravity follow the symlinks; Codex needs the render) |
 | Codex voice preferences | `home/.codex/voice-instructions.md` | `mise dotfiles apply ~/.codex/AGENTS.md` |
+| Shared Claude Code settings | `home/.claude/settings.base.json` | `mise dotfiles apply ~/.claude/settings.json` |
+| Shared Antigravity CLI settings | `home/.gemini/antigravity-cli/settings.base.json` | `mise dotfiles apply ~/.gemini/antigravity-cli/settings.json` |
 | Shared Codex settings | `home/.codex/config.base.toml` | `mise dotfiles apply ~/.codex/config.toml` |
 | Add a shared skill | `home/.agents/skills/<name>/` | `mise dotfiles apply` |
 | Add a Claude Code-only skill | `home/.claude/skills/<name>/` | `mise dotfiles apply ~/.claude/skills` |
