@@ -137,6 +137,9 @@ login_shell = "/usr/bin/zsh"
 "~/.gemini/antigravity-cli/settings.json" = { source = "~/.config/mise/../home/.gemini/antigravity-cli/settings.json.tera", mode = "template" }
 
 # Shared defaults merge with local overrides; capture and record only on apply.
+# base.rules is copied rather than linked: Codex skips symlinked .rules files.
+# The TUI writes approvals to default.rules, which stays machine-local.
+"~/.codex/rules/base.rules" = { source = "~/.config/mise/../home/.codex/rules/base.rules", mode = "template" }
 "~/.codex/config.toml" = { source = "~/.config/mise/../home/.codex/config.toml.tera", mode = "template", permissions = "600" }
 
 # config.macos.toml is discovered directly through the ~/.config/mise symlink,
@@ -160,7 +163,7 @@ run = 'bash "$(readlink -f ~/.config/mise/..)/bootstrap/install-3rdparty.sh"'
 # mise's dotfiles apply doesn't auto-create parent directories for plain
 # symlink entries, so seed any nested target dirs first.
 run = [
-  'mkdir -p ~/.anyrc.d ~/.codex ~/.gemini/config ~/.gemini/antigravity-cli',
+  'mkdir -p ~/.anyrc.d ~/.codex/rules ~/.gemini/config ~/.gemini/antigravity-cli',
   'python3 "$(readlink -f ~/.config/mise/..)/bootstrap/render-codex-config.py" --capture',
 ]
 

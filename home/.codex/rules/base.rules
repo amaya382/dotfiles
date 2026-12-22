@@ -1,0 +1,45 @@
+# Mirrors the permissions in home/.claude/settings.base.json. Claude Code rules
+# that match past a fixed prefix (gh api methods, find -delete) are left to the
+# sandbox and approval flow, since prefix_rule matches literal prefixes only.
+
+prefix_rule(
+    pattern = [["awk", "bt", "cargo", "cat", "cd", "compgen", "echo", "find", "go", "grep", "head", "jq", "kustomize", "ls", "make", "mkdir", "node", "npm", "pnpm", "pwd", "rg", "rustup", "sed", "sort", "task", "test", "tr", "tree", "uniq", "yarn"]],
+    match = ["rg foo", "cargo build"],
+    not_match = ["rm -rf build"],
+)
+prefix_rule(pattern = ["crit", "comments"], match = ["crit comments --json"])
+prefix_rule(pattern = ["gh", "issue", ["list", "view"]], match = ["gh issue view 1"])
+prefix_rule(
+    pattern = ["gh", "pr", ["checks", "close", "create", "diff", "edit", "list", "view"]],
+    match = ["gh pr view 1"],
+    not_match = ["gh pr merge 1"],
+)
+prefix_rule(pattern = ["gh", ["release", "repo", "run"], ["list", "view"]], match = ["gh run view 1"])
+prefix_rule(pattern = ["gh", "search"], match = ["gh search code foo"])
+prefix_rule(pattern = ["gh", "stack", ["submit", "view"]], match = ["gh stack view"])
+prefix_rule(
+    pattern = ["git", ["add", "commit", "diff", "fetch", "grep", "log", "ls-files", "ls-tree", "merge-base", "pull", "push", "rev-parse", "show", "status", "worktree"]],
+    match = ["git status -s"],
+    not_match = ["git reset --hard"],
+)
+prefix_rule(pattern = ["git", "branch", "--show-current"], not_match = ["git branch -D main"])
+prefix_rule(pattern = ["git", "remote", ["-v", "get-url", "show"]], match = ["git remote -v"])
+prefix_rule(pattern = ["npx", "tsc"], match = ["npx tsc --noEmit"])
+prefix_rule(pattern = ["npx", "vitest", "run"], match = ["npx vitest run"])
+prefix_rule(pattern = ["uv", ["lock", "sync"]], match = ["uv sync --all-groups"])
+
+prefix_rule(pattern = ["gh", "pr", "merge"], decision = "prompt", match = ["gh pr merge 1"])
+prefix_rule(
+    pattern = ["gh", "release", ["create", "delete", "edit", "upload"]],
+    decision = "prompt",
+    match = ["gh release create v1"],
+)
+prefix_rule(pattern = ["gh", "repo", "delete"], decision = "prompt", match = ["gh repo delete foo"])
+prefix_rule(pattern = ["uv", "run"], decision = "prompt", match = ["uv run pytest"])
+
+prefix_rule(
+    pattern = ["crit", ["push", "share"]],
+    decision = "forbidden",
+    justification = "Publishing crit reviews is not allowed; keep reviews local.",
+    match = ["crit share"],
+)

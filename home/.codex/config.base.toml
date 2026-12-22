@@ -1,5 +1,12 @@
 model = "gpt-6.1-sol"
 model_reasoning_effort = "medium"
+approval_policy = "on-request"
+approvals_reviewer = "auto_review"
+web_search = "live"
 
 [realtime]
 voice = "maple"
+
+[tui]
+alternate_screen = "always"
+notifications = true

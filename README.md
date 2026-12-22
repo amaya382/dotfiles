@@ -31,6 +31,7 @@ dotfiles/
 │   │   ├── AGENTS.md.tera
 │   │   ├── voice-instructions.md  # included in generated AGENTS.md
 │   │   ├── config.base.toml       # shared Codex settings
+│   │   ├── rules/base.rules       # shared Codex command rules
 │   │   └── config.toml.tera
 │   └── .gemini/
 │       └── antigravity-cli/
@@ -89,7 +90,7 @@ mise bootstrap --yes
 1. **`bootstrap.packages`** — reconciles apt (build-essential, ...) and brew (tmux, vim, gh, uv, custom taps, ...). Brew formulae are installed by mise's built-in bottle installer, so Homebrew itself is not required. On macOS, `config.macos.toml` adds the GNU coreutils variants (`gawk` / `grep` / `gnu-sed`).
 2. **`post-packages` hook** — runs `bootstrap/install-3rdparty.sh` to install anyrc and dein.vim. On macOS it also runs `brew bundle` against `~/Brewfile` (symlinked from `home/Brewfile`) to install GUI casks such as Docker Desktop, DBeaver, and AltTab. Installing and upgrading are separated: `brew bundle --no-upgrade` only adds what is missing, and each already-installed cask that is outdated is offered one at a time as `upgrade <cask>? [y/N]` (default: skip). Without a controlling terminal — `mise bootstrap` from a script or CI — there is nobody to ask, so every outdated cask is upgraded as before. Requires Homebrew; missing brew emits a warning and skips. zplug is installed as a Homebrew formula in the previous phase.
 3. **`pre-dotfiles` hook** — creates parent directories and captures changes to the live Codex config into its local overlay.
-4. **`dotfiles`** — applies `[dotfiles]` entries, symlinking or templating from `home/` into `~/`. Rule and skill directories use `symlink-each`, so machine-local files dropped into those dirs stay outside mise's management. `~/.claude/settings.json`, `~/.gemini/antigravity-cli/settings.json`, `~/.codex/config.toml` and `~/.codex/AGENTS.md` are rendered. The `post-dotfiles` hook records the applied Codex config and links shared skills into `~/.claude/skills`.
+4. **`dotfiles`** — applies `[dotfiles]` entries, symlinking or templating from `home/` into `~/`. Rule and skill directories use `symlink-each`, so machine-local files dropped into those dirs stay outside mise's management. `~/.claude/settings.json`, `~/.gemini/antigravity-cli/settings.json`, `~/.codex/config.toml` and `~/.codex/AGENTS.md` are rendered, and `~/.codex/rules/base.rules` is copied. The `post-dotfiles` hook records the applied Codex config and links shared skills into `~/.claude/skills`.
 5. **`bootstrap.user`** — sets `login_shell` (`/usr/bin/zsh` on Linux, `/bin/zsh` on macOS via `config.macos.toml`).
 6. **`tools`** — installs the node / python / go / java versions declared in `[tools]`, plus `github:` releases (`baretree`, `ftgrep`) fetched via ubi since those personal taps have no Homebrew API metadata.
 
@@ -136,9 +137,15 @@ Each rule carries frontmatter for both loaders. Claude Code reads only `paths`; 
 
 ## Per-machine Codex settings
 
-`home/.codex/config.base.toml` stores shared model, reasoning effort and voice preferences. `bootstrap/render-codex-config.py` recursively merges these defaults with `~/.codex/config.local.toml`; local values win and arrays are replaced. On first apply, it preserves existing live settings that differ from the shared defaults in the local overlay.
+`home/.codex/config.base.toml` stores shared model, reasoning effort, approval, web search, TUI and voice preferences. `bootstrap/render-codex-config.py` recursively merges these defaults with `~/.codex/config.local.toml`; local values win and arrays are replaced. On first apply, it preserves existing live settings that differ from the shared defaults in the local overlay.
 
 The pre-dotfiles hook captures later live edits relative to `~/.codex/.config.rendered.toml`. The post-dotfiles hook records the result after applying it. Template rendering is read-only, so previews do not update the overlay or snapshot. Project trust settings, device-specific state and other machine-only values stay outside the repository, alongside the generated `~/.codex/config.toml`. Removing a local-only key from the live config removes its override on apply; removing a shared key restores its default. Edit the base to remove a shared default.
+
+## Codex command rules
+
+`home/.codex/rules/base.rules` carries the command permissions of `home/.claude/settings.base.json` as Codex `prefix_rule` entries: `allow`, `ask` and `deny` become `allow`, `prompt` and `forbidden`. A `prefix_rule` matches a literal command prefix, so Claude Code rules that match later arguments (`gh api` methods, `gh api graphql` mutations, `find -delete`) have no counterpart. Codex runs those commands in its sandbox and sends anything that leaves it to the auto-reviewer (`approvals_reviewer = "auto_review"`).
+
+The file is copied to `~/.codex/rules/base.rules` instead of linked, because Codex skips `.rules` files that are symlinks. The TUI writes approvals granted with "always allow" to `~/.codex/rules/default.rules`, which stays machine-local. `tests/test-codex-rules.py` checks the decisions for representative commands with `codex execpolicy check`.
 
 ## Updating shared config
 
@@ -151,6 +158,7 @@ Edit the sources in this repository, then apply the relevant change:
 | Shared Claude Code settings | `home/.claude/settings.base.json` | `mise dotfiles apply ~/.claude/settings.json` |
 | Shared Antigravity CLI settings | `home/.gemini/antigravity-cli/settings.base.json` | `mise dotfiles apply ~/.gemini/antigravity-cli/settings.json` |
 | Shared Codex settings | `home/.codex/config.base.toml` | `mise dotfiles apply ~/.codex/config.toml` |
+| Shared Codex command rules | `home/.codex/rules/base.rules` | `mise dotfiles apply ~/.codex/rules/base.rules` |
 | Add a shared skill | `home/.agents/skills/<name>/` | `mise dotfiles apply` |
 | Add a Claude Code-only skill | `home/.claude/skills/<name>/` | `mise dotfiles apply ~/.claude/skills` |
 
