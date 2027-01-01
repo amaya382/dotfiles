@@ -24,3 +24,4 @@ description: Applies to every task — confirming ambiguity with the user, keepi
   - 追加の作業ディレクトリ、別のリポジトリや worktree、一時ディレクトリ、ホームディレクトリ配下の設定ファイルなど、セッション開始時の作業ディレクトリの外にあるファイルは絶対パスで書く
   - URL は Markdown のリンク記法 `[表示名](URL)` で書き、URL の直後に括弧・句読点・文字を続けない
 - 差分を見せてほしいと頼まれたときは、大きさにかかわらず crit をバックグラウンドで起動して URL を伝えること。未 commit の変更は `crit`、commit の範囲は `crit --range <base>..<head>`、PR は `crit --pr <番号>` で開く。
+- 既存の文書を編集して crit で見せるときは、頼まれなくても上のコマンドで差分を開くこと。`crit <file>` は差分を表示しないため、新規に書いた文書か、編集前の版が git にない文書にだけ使う。
